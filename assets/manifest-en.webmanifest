@@ -1,0 +1,100 @@
+{
+ "name": "Tilad: Quran & Adhkar",
+ "short_name": "Tilad",
+ "description": "The Holy Quran, daily adhkar, prayer times and qibla. No ads, no account, works offline.",
+ "lang": "en",
+ "dir": "ltr",
+ "display": "standalone",
+ "orientation": "any",
+ "start_url": "../",
+ "scope": "../",
+ "id": "/tilad/",
+ "background_color": "#E8E1D5",
+ "theme_color": "#35302B",
+ "icons": [
+  {
+   "src": "icon-tilad-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-tilad-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-tilad-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "categories": [
+  "lifestyle",
+  "books",
+  "education"
+ ],
+ "shortcuts": [
+  {
+   "name": "Quran",
+   "short_name": "Quran",
+   "description": "Continue reading",
+   "url": "../?open=mushaf",
+   "icons": [
+    {
+     "src": "icon-tilad-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Adhkar",
+   "short_name": "Adhkar",
+   "description": "Daily remembrance",
+   "url": "../?open=adhkar",
+   "icons": [
+    {
+     "src": "icon-tilad-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Prayer times",
+   "short_name": "Prayer times",
+   "description": "Today's times and qibla",
+   "url": "../?open=prayer",
+   "icons": [
+    {
+     "src": "icon-tilad-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "screen-en-phone.png",
+   "sizes": "780x1688",
+   "type": "image/png",
+   "form_factor": "narrow"
+  },
+  {
+   "src": "screen-en-phone2.png",
+   "sizes": "780x1688",
+   "type": "image/png",
+   "form_factor": "narrow"
+  },
+  {
+   "src": "screen-en-wide.png",
+   "sizes": "1280x800",
+   "type": "image/png",
+   "form_factor": "wide"
+  }
+ ]
+}

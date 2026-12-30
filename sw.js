@@ -1,48 +1,21 @@
+/* تِلاد 2026.12.30 */
 /* تِلاد — Service Worker
-   إشعارات نظام حقيقية على الجوال نفسه: ذكر كل ربع ساعة، وأذكار
-   الصباح والمساء، وإشعار عند كل صلاة «حان وقت صلاة…». الصفحة
-   بتبعت الجدولة الجاية هنا فتتحفظ وتتسلّح بمؤقتات، وبتتسجل كمان
-   كإشعارات مجدولة في النظام نفسه لو الجهاز يدعمها. وضغطة إشعار
-   الصلاة تفتح التطبيق وتشغّل صوت الأذان.
-   للنشر الكامل يوضع هذا الملف في جذر الموقع باسم sw.js حتى يتحكم
-   في صفحة التطبيق كلها؛ ولو فضل في assets بيشتغل بنطاقه الطبيعي
-   والإشعارات توصلك برضه. ومن غير خادم دفع، وصول الإشعارات
-   والتطبيق مقفول تمامًا بيخضع لما يسمح به نظام الجهاز.
-
-   من غير نت بعد أول مرة: أول فتح بالنت بيخزّن كل حاجة على الجهاز —
-   صفحة التطبيق نفسها (الأذكار كلها جواها)، والأيقونات، وصوت الأذان،
-   وخطوط القراءة، ونص المصحف العثماني كاملًا من مصدره الموثق،
-   ومواقيت الصلاة اللي اتجابت. بعد كده التطبيق بيفتح ويشتغل كله
-   من الجهاز، والنت لو رجع بيحدّث النسخة في الخلفية بهدوء. */
-var CACHE = "tilad-shell-v1";
-/* نص المصحف العثماني في كاش مستقل، عشان تحديث واجهة التطبيق
-   ما يمسحوش ويضطر المستخدم ينزّله من جديد */
-var QURAN_CACHE = "attamat-quran-v1";
+   ١) الصفحة: من الجهاز فورًا، والنسخة الجديدة بتنزل في الخلفية وبنبلّغ المستخدم.
+   ٢) الخطوط والأيقونات والأذان: ملفات ثابتة، اسمها بيتغير لو محتواها اتغير.
+   ٣) نص المصحف: كاش مستقل، وتحديث الواجهة ما بيمسحوش.
+   ٤) الإشعارات: من غير خادم دفع، وصولها والتطبيق مقفول بيخضع لنظام الجهاز. */
+var CACHE = "tilad-shell-v2";
+var STATIC_CACHE = "tilad-static-v1";
+var QURAN_CACHE = "tilad-quran-v2";
 var SCHEDULE_CACHE = "attamat-schedule-v1";
-/* الخطوط ومواقيت الصلاة في كاشات مستقلة لنفس السبب: تحديث
-   الواجهة ما يمسحهمش */
-var FONT_CACHE = "attamat-fonts-v1";
-var API_CACHE = "attamat-api-v1";
-var KEEP_CACHES = [CACHE, QURAN_CACHE, SCHEDULE_CACHE, FONT_CACHE, API_CACHE];
-/* جذر التطبيق بالنسبة لمكان الملف ده: في الجذر أو جوه assets */
-var ROOT = self.location.pathname.indexOf("/assets/") !== -1 ? "../" : "./";
+var KEEP_CACHES = [CACHE, STATIC_CACHE, QURAN_CACHE, SCHEDULE_CACHE];
+var ROOT = "./";
 var ROOT_URL = new URL(ROOT, self.location.href).href;
 var ICON = ROOT + "assets/icon-tilad-192.png";
 var BADGE = ROOT + "assets/badge-tilad-96.png";
-var SHELL = [
-  ROOT,
-  ROOT + "index.html",
-  ROOT + "assets/manifest.webmanifest",
-  ROOT + "assets/icon-tilad-192.png",
-  ROOT + "assets/icon-tilad-512.png",
-  ROOT + "assets/icon-tilad-180.png",
-  ROOT + "assets/icon-tilad-maskable-512.png",
-  ROOT + "assets/badge-tilad-96.png",
-  ROOT + "assets/adhan.mp3"
-];
-var QURAN_API = "https://api.alquran.cloud/v1/quran/quran-uthmani";
-/* نفس رابط الخطوط اللي في الصفحة بالحرف، عشان الكاش يلاقيه */
-var FONTS_CSS = "https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap";
+var SHELL = [ROOT, "index.html", "assets/manifest.webmanifest", "assets/manifest-en.webmanifest", "data/cities.json", "lang/en.json"];
+var STATIC = ["assets/fonts/AmiriQuran-400-arabic-1.woff2", "assets/fonts/AmiriQuran-400-latin-1.woff2", "assets/fonts/ArefRuqaa-400-arabic-1.woff2", "assets/fonts/ArefRuqaa-400-latin-1.woff2", "assets/fonts/ArefRuqaa-700-arabic-1.woff2", "assets/fonts/ArefRuqaa-700-latin-1.woff2", "assets/fonts/IBMPlexSansArabic-400-arabic-1.woff2", "assets/fonts/IBMPlexSansArabic-400-latin-1.woff2", "assets/fonts/IBMPlexSansArabic-500-arabic-1.woff2", "assets/fonts/IBMPlexSansArabic-500-latin-1.woff2", "assets/fonts/IBMPlexSansArabic-600-arabic-1.woff2", "assets/fonts/IBMPlexSansArabic-600-latin-1.woff2", "assets/fonts/IBMPlexSansArabic-700-arabic-1.woff2", "assets/fonts/IBMPlexSansArabic-700-latin-1.woff2", "assets/icon-tilad-192.png", "assets/icon-tilad-512.png", "assets/icon-tilad-180.png", "assets/icon-tilad-maskable-512.png", "assets/badge-tilad-96.png", "assets/adhan.mp3"];
+var QURAN_API = "data/quran-uthmani-1.json";
 
 function cacheOne(cache, url) {
   /* المتخزّن خلاص ما يتنزّلش تاني: تحديث الواجهة بييجي من فتح
@@ -51,179 +24,110 @@ function cacheOne(cache, url) {
     return cached ? null : cache.add(url);
   }).catch(function () { /* عنصر واحد ما يوقعش الكل */ });
 }
-/* تخزين الخطوط: ملف الـCSS الأول، وبعده ملفات الخط اللي جواه */
-function precacheFonts() {
-  return caches.open(FONT_CACHE).then(function (cache) {
-    return cache.match(FONTS_CSS, { ignoreVary: true }).then(function (cachedCss) {
-      if (cachedCss) return null;
-      return fetch(FONTS_CSS).then(function (response) {
-        if (!response || !response.ok) return null;
-        var copy = response.clone();
-        return response.text().then(function (css) {
-          var urls = [];
-          var re = /url\((https:[^)]+)\)/g;
-          var m;
-          while ((m = re.exec(css)) !== null) {
-            if (urls.indexOf(m[1]) === -1) urls.push(m[1]);
-          }
-          return cache.put(FONTS_CSS, copy).then(function () {
-            return Promise.all(urls.map(function (u) { return cacheOne(cache, u); }));
-          });
-        });
-      });
-    });
+function precacheShell() {
+  return caches.open(CACHE).then(function (cache) {
+    /* لازم كل ملفات الواجهة تنزل صح، وإلا النسخة القديمة تفضل شغالة */
+    return cache.addAll(SHELL.map(function (u) { return new Request(u, { cache: "reload" }); }));
+  });
+}
+function precacheStatic() {
+  return caches.open(STATIC_CACHE).then(function (cache) {
+    return Promise.all(STATIC.map(function (u) { return cacheOne(cache, u); }));
   }).catch(function () {});
 }
-/* تخزين المصحف كاملًا من أول مرة، لو لسه ما اتخزنش */
 function precacheQuran() {
-  return caches.open(QURAN_CACHE).then(function (cache) {
-    return cache.match(QURAN_API, { ignoreVary: true }).then(function (cached) {
-      if (cached) return null;
-      return fetch(QURAN_API).then(function (response) {
-        if (response && response.ok) return cache.put(QURAN_API, response);
-        return null;
-      });
-    });
-  }).catch(function () {});
+  return caches.open(QURAN_CACHE).then(function (cache) { return cacheOne(cache, QURAN_API); }).catch(function () {});
 }
-/* كل حاجة مرة واحدة: الواجهة والأيقونات والأذان والخطوط والمصحف.
-   كل عنصر لوحده، فشل أي عنصر ما يمنعش الباقي، واللي فشل
-   بيتحاول تاني مع أول فتح جاي بالنت أو من زرار «نزّل الكل». */
 function precacheAll() {
-  return Promise.all([
-    caches.open(CACHE).then(function (cache) {
-      return Promise.all(SHELL.map(function (url) { return cacheOne(cache, url); }));
-    }).catch(function () {}),
-    precacheFonts(),
-    precacheQuran()
-  ]);
+  /* الناقص بس: تحديث الصفحة نفسها شغل refreshPage عشان المستخدم يتبلّغ */
+  var shell = caches.open(CACHE).then(function (cache) {
+    return Promise.all(SHELL.map(function (u) { return cacheOne(cache, u); }));
+  }).catch(function () {});
+  return Promise.all([shell, precacheStatic(), precacheQuran()]);
 }
 
 self.addEventListener("install", function (event) {
-  event.waitUntil(
-    precacheAll().then(function () { return self.skipWaiting(); })
-  );
+  event.waitUntil(precacheShell().then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
+      /* على استضافة مشتركة الكاشات بتتشارك بين المواقع: نمسح بتوعنا بس */
       return Promise.all(keys.map(function (key) {
-        return KEEP_CACHES.indexOf(key) !== -1 ? null : caches.delete(key);
+        return KEEP_CACHES.indexOf(key) !== -1 || !/^(tilad|attamat|wadhakkir)-/.test(key) ? null : caches.delete(key);
       }));
     }).then(function () { return self.clients.claim(); })
       .then(function () { return loadAndArmSchedule(); })
   );
 });
 
-/* الكاش أولًا، والشبكة لو لسه ما اتخزنش وبعدها يتخزّن */
 function cacheFirst(cacheName, request) {
   return caches.open(cacheName).then(function (cache) {
-    return cache.match(request, { ignoreVary: true }).then(function (cached) {
+    return cache.match(request, { ignoreVary: true, ignoreSearch: true }).then(function (cached) {
       if (cached) return cached;
       return fetch(request).then(function (response) {
-        if (response && (response.ok || response.type === "opaque")) {
-          cache.put(request, response.clone()).catch(function () {});
-        }
+        if (response && response.status === 200) cache.put(request, response.clone()).catch(function () {});
         return response;
       });
     });
   });
 }
-/* الشبكة أولًا بمهلة قصيرة لفتح الصفحة: لو النت موجود تيجي أحدث
-   نسخة، ولو مقطوع أو بطيء تفتح النسخة المتخزنة على طول */
-function navigationResponse(request) {
-  var fromCache = function () {
-    /* نسخة index.html هي الأحدث دايمًا لأن كل فتح بالنت بيحدّثها */
-    return caches.match(ROOT + "index.html").then(function (cached) {
-      return cached || caches.match(request, { ignoreSearch: true })
-        .then(function (hit) { return hit || caches.match(ROOT); });
-    });
-  };
-  var network = fetch(request).then(function (response) {
-    if (response && response.ok) {
-      var copy = response.clone();
-      caches.open(CACHE).then(function (cache) {
-        cache.put(ROOT + "index.html", copy);
-      }).catch(function () {});
-    }
-    return response;
-  });
-  var timed = new Promise(function (resolve) {
-    var settled = false;
-    var timer = setTimeout(function () {
-      if (settled) return;
-      settled = true;
-      fromCache().then(function (cached) {
-        /* مفيش نسخة متخزنة: نستنى الشبكة زي ما هي */
-        resolve(cached || network);
+/* الصفحة الجديدة: لو اختلفت عن المحفوظة تتحفظ هي وملفاتها، ونبلّغ الشاشات المفتوحة */
+function refreshPage() {
+  return caches.open(CACHE).then(function (cache) {
+    return Promise.all([fetch(new Request("index.html", { cache: "no-cache" })), cache.match("index.html")]).then(function (r) {
+      var fresh = r[0], old = r[1];
+      if (!fresh || !fresh.ok) return;
+      return Promise.all([fresh.text(), old ? old.text() : ""]).then(function (t) {
+        if (t[0] === t[1] || t[0].indexOf("</html>") === -1) return;
+        return precacheShell().then(function () {
+          if (!old) return;
+          return self.clients.matchAll({ type: "window" }).then(function (list) {
+            list.forEach(function (c) { c.postMessage({ type: "tilad-update" }); });
+          });
+        });
       });
-    }, 2500);
-    network.then(function (response) {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      resolve(response);
-    }, function () {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      resolve(fromCache());
+    });
+  }).catch(function () {});
+}
+function navigationResponse(event) {
+  return caches.open(CACHE).then(function (cache) { return cache.match("index.html"); }).then(function (cached) {
+    if (!cached) return fetch(event.request);
+    event.waitUntil(new Promise(function (done) { setTimeout(done, 3000); }).then(refreshPage));
+    return cached;
+  });
+}
+/* سفاري بيطلب الصوت أجزاء: نقطع الجزء المطلوب من الملف المحفوظ */
+function rangeResponse(request) {
+  return caches.open(STATIC_CACHE).then(function (cache) { return cache.match(request, { ignoreSearch: true }); }).then(function (full) {
+    if (!full) return fetch(request);
+    return full.arrayBuffer().then(function (buf) {
+      var m = /bytes=(\d*)-(\d*)/.exec(request.headers.get("range")) || [];
+      var start = m[1] ? +m[1] : m[2] ? Math.max(0, buf.byteLength - m[2]) : 0;
+      var end = m[1] && m[2] ? Math.min(+m[2], buf.byteLength - 1) : buf.byteLength - 1;
+      if (start > end) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + buf.byteLength } });
+      return new Response(buf.slice(start, end + 1), { status: 206, headers: {
+        "Content-Type": full.headers.get("Content-Type") || "audio/mpeg", "Accept-Ranges": "bytes",
+        "Content-Length": String(end - start + 1), "Content-Range": "bytes " + start + "-" + end + "/" + buf.byteLength } });
     });
   });
-  return timed;
 }
 
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
   var url = new URL(event.request.url);
-  /* نص المصحف من مصدره الموثق: الكاش أولًا عشان يشتغل من غير نت
-     بعد أول تنزيل، والشبكة لو لسه ما اتخزنش */
-  if (url.hostname === "api.alquran.cloud") {
-    event.respondWith(cacheFirst(QURAN_CACHE, event.request));
-    return;
-  }
-  /* الخطوط: من الجهاز بعد أول مرة، بشكلها الكامل من غير نت */
-  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
-    event.respondWith(cacheFirst(FONT_CACHE, event.request));
-    return;
-  }
-  /* مواقيت الصلاة واسم المدينة: رابط المواقيت فيه تاريخ اليوم
-     نفسه، فالمتخزّن يفضل صح، ومن غير نت الشاشة تلاقي مواقيتها */
-  if (url.hostname === "api.aladhan.com" || url.hostname === "api.bigdatacloud.net") {
-    event.respondWith(cacheFirst(API_CACHE, event.request));
-    return;
-  }
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.href.indexOf(ROOT_URL) !== 0) return;
+  var path = url.href.slice(ROOT_URL.length).split(/[?#]/)[0];
+  if (path === "version.json") return;
   if (event.request.mode === "navigate") {
-    event.respondWith(navigationResponse(event.request));
+    if (path === "" || path === "index.html") event.respondWith(navigationResponse(event));
     return;
   }
-  /* باقي ملفات التطبيق (أيقونات، أذان، تعريف التطبيق): المتخزّن
-     يظهر على طول، والتحديث بييجي في الخلفية لو فيه نت. طلبات
-     الصوت الجزئية بتعدي على الشبكة الأول عشان التشغيل ما يتعطلش،
-     ولو مفيش نت يرجع الملف المتخزّن كاملًا */
-  if (event.request.headers.get("range")) {
-    event.respondWith(
-      fetch(event.request).catch(function () {
-        return caches.match(event.request, { ignoreSearch: true });
-      })
-    );
-    return;
-  }
-  event.respondWith(
-    caches.open(CACHE).then(function (cache) {
-      return cache.match(event.request, { ignoreSearch: true }).then(function (cached) {
-        var network = fetch(event.request).then(function (response) {
-          if (response && response.ok) {
-            cache.put(event.request, response.clone()).catch(function () {});
-          }
-          return response;
-        }).catch(function () { return cached; });
-        return cached || network;
-      });
-    })
-  );
+  if (path === QURAN_API) { event.respondWith(cacheFirst(QURAN_CACHE, event.request)); return; }
+  if (event.request.headers.get("range")) { event.respondWith(rangeResponse(event.request)); return; }
+  if (STATIC.indexOf(path) !== -1) { event.respondWith(cacheFirst(STATIC_CACHE, event.request)); return; }
+  if (SHELL.indexOf(path) !== -1) event.respondWith(cacheFirst(CACHE, event.request));
 });
 
 /* ===== جدولة الإشعارات ===== */
@@ -313,6 +217,7 @@ self.addEventListener("message", function (event) {
       }).catch(function () {});
     }));
   }
+  if (data.type === "tilad-refresh") event.waitUntil(refreshPage(true));
   if (data.type === "attamat-schedule" && Array.isArray(data.events)) {
     event.waitUntil(storeSchedule(data.events).then(function () {
       armSchedule(data.events);
