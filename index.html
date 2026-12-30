@@ -11800,8 +11800,10 @@
       ring.appendChild(el);
     });
   }
+  var qiblaNoteText = "";
   function qiblaRender(sensorNote){
     if(!qiblaOpen) return;
+    if(sensorNote) qiblaNoteText = sensorNote; else sensorNote = qiblaNoteText;
     var ring = document.getElementById("qiblaRing");
     var needle = document.getElementById("qiblaNeedle");
     var dial = document.getElementById("qiblaDial");
@@ -11908,19 +11910,22 @@
     var listen = function(){
       window.addEventListener("deviceorientationabsolute", qiblaOnOrientation, true);
       window.addEventListener("deviceorientation", qiblaOnOrientation, true);
-      qiblaSensorTimer = setTimeout(fallback, 2500);
     };
+    var wait = function(ms){ clearTimeout(qiblaSensorTimer); qiblaSensorTimer = setTimeout(fallback, ms); };
+    listen();
     if(typeof DeviceOrientationEvent.requestPermission === "function"){
       DeviceOrientationEvent.requestPermission().then(function(state){
-        if(state === "granted") listen();
+        if(state === "granted") wait(2500);
         else fallback();
       }).catch(fallback);
+      wait(8000);
     } else {
-      listen();
+      wait(2500);
     }
   }
   function openQibla(){
     qiblaOpen = true;
+    qiblaNoteText = "";
     qiblaHeading = null;
     qiblaAligned = false;
     document.body.classList.add("qibla-open");
